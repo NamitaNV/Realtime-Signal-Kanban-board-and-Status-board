@@ -1,0 +1,6 @@
+@RealTimeKanban.Api_HostAddress = http://localhost:5125
+
+GET {{RealTimeKanban.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

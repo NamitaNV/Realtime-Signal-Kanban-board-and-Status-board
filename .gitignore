@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# SQLite demo database
+server/*.db
+server/*.db-shm
+server/*.db-wal
+
+# Node
+node_modules/
+client/dist/
+
+# Generated production client copy
+server/wwwroot/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
