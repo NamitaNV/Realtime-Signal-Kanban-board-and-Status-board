@@ -16,6 +16,7 @@ public static class BoardEventTypes
     public const string MemberAdded = "member.added";
     public const string MemberUpdated = "member.updated";
     public const string MemberRemoved = "member.removed";
+    public const string AgentRun = "agent.run";
 }
 
 public sealed record UserSummaryDto(
@@ -190,3 +191,52 @@ public sealed record MoveCardInput(
 public sealed record AddMemberRequest(string Email, BoardRole Role);
 
 public sealed record UpdateMemberRequest(BoardRole Role);
+
+// Agent ----------------------------------------------------------------------
+
+public sealed record AgentSettingsDto(
+    bool AutoRunEnabled,
+    bool AutoAssignHighPriority,
+    bool EnforceWipLimits,
+    bool FlagStaleCards,
+    int StaleDays,
+    int MaxActionsPerRun,
+    DateTime? UpdatedAt);
+
+public sealed record AgentActionDto(
+    Guid Id,
+    int Sequence,
+    string Kind,
+    Guid? CardId,
+    string CardTitle,
+    string Detail,
+    string? Reason,
+    AgentActionStatus Status);
+
+public sealed record AgentRunDto(
+    Guid Id,
+    Guid BoardId,
+    AgentRunTrigger Trigger,
+    AgentRunStatus Status,
+    bool DryRun,
+    int ActionsApplied,
+    int ActionsSkipped,
+    string Summary,
+    UserSummaryDto? TriggeredBy,
+    DateTime CreatedAt,
+    DateTime? CompletedAt,
+    IReadOnlyList<AgentActionDto> Actions);
+
+public sealed record AgentStateDto(
+    AgentSettingsDto Settings,
+    IReadOnlyList<AgentRunDto> Runs);
+
+public sealed record UpdateAgentSettingsRequest(
+    bool AutoRunEnabled,
+    bool AutoAssignHighPriority,
+    bool EnforceWipLimits,
+    bool FlagStaleCards,
+    int StaleDays,
+    int MaxActionsPerRun);
+
+public sealed record RunAgentRequest(bool? DryRun);

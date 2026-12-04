@@ -81,7 +81,21 @@ public static class SeedData
             CreatedAt = Now.AddDays(-75)
         };
 
-        db.Users.AddRange(maya, dev, lena, sam, jordan);
+        // System actor for agent runs. It has no board memberships and no usable
+        // password, so it only appears as the author of automated activity.
+        var flowbot = new User
+        {
+            Id = AgentService.AgentUserId,
+            Name = "Flowbot",
+            Email = AgentService.AgentEmail,
+            Title = "Board agent",
+            Initials = "FB",
+            AvatarColor = "#3C7DCE",
+            PasswordHash = PasswordHasher.Hash(Guid.NewGuid().ToString("N")),
+            CreatedAt = Now.AddDays(-60)
+        };
+
+        db.Users.AddRange(maya, dev, lena, sam, jordan, flowbot);
 
         var productBoard = BuildProductBoard(maya, dev, lena, sam, jordan);
         var websiteBoard = BuildWebsiteBoard(maya, dev, lena, jordan);

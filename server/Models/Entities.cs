@@ -117,3 +117,85 @@ public sealed class Activity
     public string? ColumnTitle { get; set; }
     public DateTime CreatedAt { get; set; }
 }
+
+public enum AgentRunTrigger
+{
+    Manual = 1,
+    Schedule = 2
+}
+
+public enum AgentRunStatus
+{
+    Proposed = 1,
+    Applied = 2,
+    Failed = 3
+}
+
+public enum AgentActionStatus
+{
+    Proposed = 1,
+    Applied = 2,
+    Skipped = 3
+}
+
+/// <summary>
+/// Per-board guardrails for the automation agent. When no row exists the agent
+/// falls back to <see cref="AgentSettingsDefaults"/> so every board is opt-in.
+/// </summary>
+public sealed class AgentSettings
+{
+    public Guid BoardId { get; set; }
+    public Board Board { get; set; } = null!;
+    public bool AutoRunEnabled { get; set; }
+    public bool AutoAssignHighPriority { get; set; } = true;
+    public bool EnforceWipLimits { get; set; } = true;
+    public bool FlagStaleCards { get; set; } = true;
+    public int StaleDays { get; set; } = 7;
+    public int MaxActionsPerRun { get; set; } = 6;
+    public DateTime UpdatedAt { get; set; }
+}
+
+public static class AgentSettingsDefaults
+{
+    public const bool AutoRunEnabled = false;
+    public const bool AutoAssignHighPriority = true;
+    public const bool EnforceWipLimits = true;
+    public const bool FlagStaleCards = true;
+    public const int StaleDays = 7;
+    public const int MaxActionsPerRun = 6;
+}
+
+/// <summary>An auditable agent execution: what it was asked to do and what happened.</summary>
+public sealed class AgentRun
+{
+    public Guid Id { get; set; }
+    public Guid BoardId { get; set; }
+    public Board Board { get; set; } = null!;
+    public AgentRunTrigger Trigger { get; set; }
+    public AgentRunStatus Status { get; set; }
+    public bool DryRun { get; set; }
+    public int ActionsApplied { get; set; }
+    public int ActionsSkipped { get; set; }
+    public string Summary { get; set; } = string.Empty;
+    public Guid? TriggeredById { get; set; }
+    public User? TriggeredBy { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+
+    public ICollection<AgentAction> Actions { get; set; } = new List<AgentAction>();
+}
+
+public sealed class AgentAction
+{
+    public Guid Id { get; set; }
+    public Guid RunId { get; set; }
+    public AgentRun Run { get; set; } = null!;
+    public int Sequence { get; set; }
+    public string Kind { get; set; } = string.Empty;
+    public Guid? CardId { get; set; }
+    public string CardTitle { get; set; } = string.Empty;
+    public string Detail { get; set; } = string.Empty;
+    public string? Reason { get; set; }
+    public AgentActionStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+}

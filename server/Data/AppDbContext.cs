@@ -11,6 +11,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<BoardColumn> Columns => Set<BoardColumn>();
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<Activity> Activities => Set<Activity>();
+    public DbSet<AgentSettings> AgentSettings => Set<AgentSettings>();
+    public DbSet<AgentRun> AgentRuns => Set<AgentRun>();
+    public DbSet<AgentAction> AgentActions => Set<AgentAction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -90,6 +93,43 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<AgentSettings>(entity =>
+        {
+            entity.HasKey(x => x.BoardId);
+            entity.Property(x => x.UpdatedAt);
+            entity.HasOne(x => x.Board)
+                .WithOne()
+                .HasForeignKey<AgentSettings>(x => x.BoardId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AgentRun>(entity =>
+        {
+            entity.Property(x => x.Summary).HasMaxLength(500);
+            entity.HasIndex(x => new { x.BoardId, x.CreatedAt });
+            entity.HasOne(x => x.Board)
+                .WithMany()
+                .HasForeignKey(x => x.BoardId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.TriggeredBy)
+                .WithMany()
+                .HasForeignKey(x => x.TriggeredById)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<AgentAction>(entity =>
+        {
+            entity.Property(x => x.Kind).HasMaxLength(40);
+            entity.Property(x => x.CardTitle).HasMaxLength(240);
+            entity.Property(x => x.Detail).HasMaxLength(400);
+            entity.Property(x => x.Reason).HasMaxLength(400);
+            entity.HasIndex(x => new { x.RunId, x.Sequence });
+            entity.HasOne(x => x.Run)
+                .WithMany(x => x.Actions)
+                .HasForeignKey(x => x.RunId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

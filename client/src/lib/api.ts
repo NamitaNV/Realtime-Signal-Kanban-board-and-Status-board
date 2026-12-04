@@ -1,5 +1,9 @@
 import type {
   Activity,
+  AgentRun,
+  AgentSettings,
+  AgentSettingsInput,
+  AgentState,
   BoardColumn,
   BoardRole,
   BoardSnapshot,
@@ -152,4 +156,15 @@ export const api = {
 
   removeMember: (boardId: string, memberId: string) =>
     request<void>(`/boards/${boardId}/members/${memberId}`, { method: 'DELETE' }),
+
+  agentState: (boardId: string) => request<AgentState>(`/boards/${boardId}/agent`),
+
+  updateAgentSettings: (boardId: string, settings: AgentSettingsInput) =>
+    request<AgentSettings>(`/boards/${boardId}/agent/settings`, {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+
+  runAgent: (boardId: string, dryRun: boolean) =>
+    request<AgentRun>(`/boards/${boardId}/agent/run`, json({ dryRun })),
 }

@@ -43,6 +43,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddScoped<BoardService>();
+builder.Services.AddSingleton<IAgentPlanner, DeterministicAgentPlanner>();
+builder.Services.AddScoped<AgentService>();
+builder.Services.AddHostedService<AgentScheduler>();
 builder.Services.AddSingleton<PresenceTracker>();
 builder.Services.AddSingleton<IBoardRealtime, BoardRealtime>();
 builder.Services.AddOpenApi();
@@ -83,6 +86,7 @@ app.UseAuthorization();
 var api = app.MapGroup("/api");
 api.MapAuthEndpoints();
 api.MapBoardEndpoints();
+api.MapAgentEndpoints();
 app.MapHub<BoardHub>("/hubs/board");
 
 var indexPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "index.html");

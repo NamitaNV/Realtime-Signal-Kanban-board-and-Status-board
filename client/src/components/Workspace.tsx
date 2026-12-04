@@ -11,6 +11,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  Sparkles,
   UserRound,
   Wifi,
   WifiOff,
@@ -18,6 +19,9 @@ import {
 } from 'lucide-react'
 import { api, ApiError } from '../lib/api'
 import type {
+  AgentRun,
+  AgentSettings,
+  AgentSettingsInput,
   BoardEvent,
   BoardRole,
   BoardSnapshot,
@@ -32,6 +36,7 @@ import { canWriteColumn, makeId, ROLE_LABELS } from '../lib/permissions'
 import { boardInitial } from '../lib/format'
 import { relativeTime } from '../lib/time'
 import { useBoardRealtime } from '../hooks/useBoardRealtime'
+import { AgentPanel } from '../components/AgentPanel'
 import { AvatarStack } from '../components/Avatar'
 import { ActivityDrawer } from '../components/ActivityDrawer'
 import { BoardSettings } from '../components/BoardSettings'
@@ -93,6 +98,7 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
   const [presence, setPresence] = useState<UserSummary[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [activityOpen, setActivityOpen] = useState(false)
+  const [agentOpen, setAgentOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general')
   const [focusColumnId, setFocusColumnId] = useState<string | null>(null)
@@ -184,6 +190,7 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
     setSelectedCardId(null)
     setSettingsOpen(false)
     setActivityOpen(false)
+    setAgentOpen(false)
     setSearch('')
     pendingOpsRef.current.clear()
     setPendingCardIds(new Set())
@@ -270,6 +277,7 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
       setSelectedBoardId(boardId)
       setSettingsOpen(false)
       setActivityOpen(false)
+      setAgentOpen(false)
       setSelectedCardId(null)
       updateUrl(boardId)
     },
@@ -625,6 +633,28 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
     handleRemovedBoard(current.id, 'Board deleted.')
   }, [handleRemovedBoard])
 
+  const handleRunAgent = useCallback(
+    async (dryRun: boolean): Promise<AgentRun> => {
+      const current = boardRef.current
+      if (!current) throw new Error('The board is not loaded.')
+      const run = await api.runAgent(current.id, dryRun)
+      if (!dryRun) {
+        await refreshBoard(current.id)
+      }
+      return run
+    },
+    [refreshBoard],
+  )
+
+  const handleSaveAgentSettings = useCallback(
+    async (settings: AgentSettingsInput): Promise<AgentSettings> => {
+      const current = boardRef.current
+      if (!current) throw new Error('The board is not loaded.')
+      return api.updateAgentSettings(current.id, settings)
+    },
+    [],
+  )
+
   const openColumnSettings = useCallback((columnId?: string) => {
     setSettingsTab('columns')
     setFocusColumnId(columnId ?? null)
@@ -724,6 +754,18 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
                   <span>Activity</span>
                   <i className="live-dot" />
                 </button>
+
+                {canManageBoard && (
+                  <button
+                    type="button"
+                    className="button button-ghost agent-button"
+                    onClick={() => setAgentOpen(true)}
+                    title="Open the board agent"
+                  >
+                    <Sparkles size={16} />
+                    <span>Agent</span>
+                  </button>
+                )}
 
                 {canManageBoard && (
                   <button
@@ -868,6 +910,19 @@ export function Workspace({ user, onSessionExpired, onLogout }: WorkspaceProps) 
           onUpdateMember={handleUpdateMember}
           onRemoveMember={handleRemoveMember}
           onDeleteBoard={handleDeleteBoard}
+        />
+      )}
+
+      {board && agentOpen && canManageBoard && (
+        <AgentPanel
+          boardId={board.id}
+          onClose={() => setAgentOpen(false)}
+          onOpenCard={(cardId) => {
+            setAgentOpen(false)
+            setSelectedCardId(cardId)
+          }}
+          onRun={handleRunAgent}
+          onSaveSettings={handleSaveAgentSettings}
         />
       )}
 

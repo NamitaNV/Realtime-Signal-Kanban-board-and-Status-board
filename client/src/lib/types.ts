@@ -145,3 +145,57 @@ export interface MoveCardInput {
   expectedVersion: number
   operationId: string
 }
+
+export type AgentRunTrigger = 'Manual' | 'Schedule'
+export type AgentRunStatus = 'Proposed' | 'Applied' | 'Failed'
+export type AgentActionStatus = 'Proposed' | 'Applied' | 'Skipped'
+
+export interface AgentSettings {
+  autoRunEnabled: boolean
+  autoAssignHighPriority: boolean
+  enforceWipLimits: boolean
+  flagStaleCards: boolean
+  staleDays: number
+  maxActionsPerRun: number
+  updatedAt: string | null
+}
+
+export interface AgentSettingsInput {
+  autoRunEnabled: boolean
+  autoAssignHighPriority: boolean
+  enforceWipLimits: boolean
+  flagStaleCards: boolean
+  staleDays: number
+  maxActionsPerRun: number
+}
+
+export interface AgentAction {
+  id: string
+  sequence: number
+  kind: string
+  cardId: string | null
+  cardTitle: string
+  detail: string
+  reason: string | null
+  status: AgentActionStatus
+}
+
+export interface AgentRun {
+  id: string
+  boardId: string
+  trigger: AgentRunTrigger
+  status: AgentRunStatus
+  dryRun: boolean
+  actionsApplied: number
+  actionsSkipped: number
+  summary: string
+  triggeredBy: UserSummary | null
+  createdAt: string
+  completedAt: string | null
+  actions: AgentAction[]
+}
+
+export interface AgentState {
+  settings: AgentSettings
+  runs: AgentRun[]
+}

@@ -19,6 +19,7 @@ public static class AuthEndpoints
         {
             var users = await db.Users
                 .AsNoTracking()
+                .Where(x => x.Email != AgentService.AgentEmail)
                 .OrderBy(x => x.Name)
                 .Select(x => new DemoUserDto(x.Id, x.Name, x.Email, x.Title, x.Initials, x.AvatarColor))
                 .ToListAsync(ct);
